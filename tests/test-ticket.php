@@ -12,3 +12,12 @@ $ticket2 = new Ticket(2, "Impossible d'acceder a la messagerie", "Mot de passe r
 // PHP_EOL = retour à la ligne.
 echo $ticket1->title . PHP_EOL;
 echo $ticket2->title . PHP_EOL;
+
+// Scénario de l'activité 3
+$ticket = new Ticket(10, "Probleme imprimante", "Ne imprime plus", "normale", "ouvert");
+
+$ticket->display();                          // 1. afficher
+$ticket->changeTitle("Imprimante hors service"); // 2. changer le titre
+$ticket->changePriority("haute");            // 3. changer la priorité
+$ticket->close();                            // 4. fermer
+$ticket->display();                          // 5. réafficher : on voit les changements
