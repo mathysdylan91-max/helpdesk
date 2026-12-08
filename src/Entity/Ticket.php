@@ -1,64 +1,94 @@
 <?php
 
+require_once __DIR__ . '/User.php';
+require_once __DIR__ . '/Technician.php';
+require_once __DIR__ . '/Comment.php';
+
 class Ticket
 {
-    
+    // Regles metier du Jour 1 (inchangees)
     private const PRIORITES = ['basse', 'normale', 'haute', 'critique'];
     private const ETATS = ['ouvert', 'en_cours', 'ferme'];
 
-  
+    // Proprietes du Jour 1
     private int $id;
     private string $title;
     private string $description;
     private string $priority;
     private string $status;
 
-    
+    // NOUVELLES proprietes : les relations avec d'autres objets
+    private User $creator;                          // obligatoire : qui a cree le ticket
+    private ?Technician $assignedTechnician = null; // "?" = peut etre absent (null)
+    private array $comments = [];                   // collection initialisee : tableau vide
+
+    // On AJOUTE $creator a la fin des parametres : les anciens appels changent peu
     public function __construct(
         int $id,
         string $title,
         string $description,
         string $priority,
-        string $status
+        string $status,
+        User $creator
     ) {
         $this->id = $id;
         $this->description = $description;
+        $this->creator = $creator;
 
-        // On passe par les methodes de controle : un ticket invalide ne peut pas etre cree
         $this->changeTitle($title);
         $this->changePriority($priority);
         $this->changeStatus($status);
     }
 
-    // ----- GETTERS : permettent de LIRE les proprietes privees -----
+    // ----- Getters du Jour 1 -----
+    public function getId(): int { return $this->id; }
+    public function getTitle(): string { return $this->title; }
+    public function getDescription(): string { return $this->description; }
+    public function getPriority(): string { return $this->priority; }
+    public function getStatus(): string { return $this->status; }
 
-    public function getId(): int
+    // ----- Relation : le createur -----
+    public function getCreator(): User
     {
-        return $this->id;
+        return $this->creator;
     }
 
-    public function getTitle(): string
+    // ----- Relation : le technicien -----
+
+    // Affecte le ticket a un technicien
+    public function assignTo(Technician $technician): void
     {
-        return $this->title;
+        $this->assignedTechnician = $technician;
     }
 
-    public function getDescription(): string
+    // Retourne le technicien, ou null si personne n'est affecte
+    public function getAssignedTechnician(): ?Technician
     {
-        return $this->description;
+        return $this->assignedTechnician;
     }
 
-    public function getPriority(): string
+    // Retire l'affectation
+    public function unassign(): void
     {
-        return $this->priority;
+        $this->assignedTechnician = null;
     }
 
-    public function getStatus(): string
+    // ----- Relation : les commentaires -----
+
+    // Ajoute un commentaire a la fin du tableau
+    public function addComment(Comment $comment): void
     {
-        return $this->status;
+        $this->comments[] = $comment;    // [] = "ajoute a la fin"
     }
 
+    // Retourne tous les commentaires
+    public function getComments(): array
+    {
+        return $this->comments;
+    }
 
-   
+    // ----- Methodes metier du Jour 1 -----
+
     public function changeTitle(string $newTitle): void
     {
         if (trim($newTitle) === '') {
@@ -67,7 +97,6 @@ class Ticket
         $this->title = $newTitle;
     }
 
-    // Refuse une priorite qui n'est pas dans la liste
     public function changePriority(string $newPriority): void
     {
         if (!in_array($newPriority, self::PRIORITES, true)) {
@@ -76,7 +105,6 @@ class Ticket
         $this->priority = $newPriority;
     }
 
-    // Refuse un etat qui n'est pas dans la liste
     public function changeStatus(string $newStatus): void
     {
         if (!in_array($newStatus, self::ETATS, true)) {
@@ -85,13 +113,12 @@ class Ticket
         $this->status = $newStatus;
     }
 
-    // Passe le ticket a l'etat ferme
     public function close(): void
     {
         $this->status = 'ferme';
     }
 
-    // Affiche les informations du ticket
+    // Affichage complet : on utilise les relations a travers les methodes des autres objets
     public function display(): void
     {
         echo "Ticket #" . $this->id . PHP_EOL;
@@ -99,5 +126,19 @@ class Ticket
         echo "  Description : " . $this->description . PHP_EOL;
         echo "  Priorite    : " . $this->priority . PHP_EOL;
         echo "  Etat        : " . $this->status . PHP_EOL;
+        echo "  Createur    : " . $this->creator->getDisplayName() . PHP_EOL;
+
+        if ($this->assignedTechnician === null) {
+            echo "  Technicien  : non affecte" . PHP_EOL;
+        } else {
+            echo "  Technicien  : " . $this->assignedTechnician->getDisplayName()
+                . " - " . $this->assignedTechnician->getSpeciality() . PHP_EOL;
+        }
+
+        echo "  Commentaires : " . count($this->comments) . PHP_EOL;
+        foreach ($this->comments as $comment) {
+            echo "    - " . $comment->getAuthor()->getName()
+                . " : " . $comment->getContent() . PHP_EOL;
+        }
     }
 }
