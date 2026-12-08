@@ -1,12 +1,8 @@
 <?php
-// ============================================================
-// FICHIER : src/Entity/User.php
-// ============================================================
 
-// "abstract" = on ne peut pas faire "new User(...)". Elle sert de modele commun.
 abstract class User
 {
-    // "protected" = accessible dans User ET dans les classes enfants (cours p. 10)
+  
     protected int $id;
     protected string $name;
     protected string $email;
@@ -14,21 +10,21 @@ abstract class User
     public function __construct(int $id, string $name, string $email)
     {
         $this->id = $id;
-        // On passe par les setters pour que la validation soit appliquee des la creation
+      
         $this->setName($name);
         $this->setEmail($email);
     }
 
-    // Methode abstraite : pas de corps ici. Chaque classe enfant DOIT l'ecrire.
+ 
     abstract public function getRole(): string;
 
-    // ----- Setters avec validation (cours p. 12 et 18) -----
+   
 
     public function setName(string $name): void
     {
-        $name = trim($name);              // enleve les espaces autour
+        $name = trim($name);             
 
-        if ($name === '') {               // attention : '' (vide), pas ' ' (un espace)
+        if ($name === '') {              
             throw new InvalidArgumentException("Le nom est obligatoire.");
         }
 
@@ -45,7 +41,7 @@ abstract class User
         $this->email = $email;
     }
 
-    // ----- Getters -----
+   
 
     public function getId(): int
     {
@@ -62,7 +58,7 @@ abstract class User
         return $this->email;
     }
 
-    // Methode commune : utilise getRole(), qui est differente selon l'objet reel
+   
     public function getDisplayName(): string
     {
         return $this->name . " (" . $this->getRole() . ")";

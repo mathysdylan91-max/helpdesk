@@ -69,16 +69,14 @@ afficherTest("l'etat 'en_cours' est accepte", $t1->getStatus() === "en_cours");
 
 $exceptionLancee = false;
 try {
-    $t1->changeStatus("termine");   // pas dans la liste autorisée
+    $t1->changeStatus("termine"); 
 } catch (InvalidArgumentException $e) {
     $exceptionLancee = true;
 }
 afficherTest("l'etat 'termine' est refuse", $exceptionLancee);
 echo PHP_EOL;
 
-// ============================================================
-// Création d'un ticket invalide : le constructeur doit refuser
-// ============================================================
+
 echo "=== Constructeur avec valeur invalide ===" . PHP_EOL;
 
 $exceptionLancee = false;
@@ -90,44 +88,38 @@ try {
 afficherTest("impossible de creer un ticket avec une priorite invalide", $exceptionLancee);
 echo PHP_EOL;
 
-// ============================================================
-// T08 : fermer un ticket
-// ============================================================
+
 echo "=== T08 : fermeture ===" . PHP_EOL;
 
 $t1->close();
 afficherTest("T08 : l'etat devient 'ferme'", $t1->getStatus() === "ferme");
 echo PHP_EOL;
 
-// ============================================================
-// T09 : accès direct à une propriété privée
-// ============================================================
+
 echo "=== T09 : acces direct a une propriete privee ===" . PHP_EOL;
 
 $erreurLancee = false;
 try {
-    $nomPropriete = 'title';        // on met le nom dans une variable
-    echo $t1->$nomPropriete;        // PHP refuse toujours : title est private
-} catch (Error $e) {                // attention : "Error", pas "InvalidArgumentException"
+    $nomPropriete = 'title';      
+    echo $t1->$nomPropriete;        
+} catch (Error $e) {               
     $erreurLancee = true;
 }
 
-// ============================================================
-// Scénario de l'activité 3 : le ticket "Problème imprimante"
-// ============================================================
+
 echo "=== Scenario : probleme imprimante ===" . PHP_EOL;
 
 $imprimante = new Ticket(10, "Probleme imprimante", "L'imprimante ne repond plus", "normale", "ouvert");
 
 echo "--- Avant ---" . PHP_EOL;
-$imprimante->display();                                 // 1 et 2 : créer puis afficher
+$imprimante->display();                                
 
-$imprimante->changeTitle("Imprimante hors service");    // 3 : changer le titre
-$imprimante->changePriority("haute");                   // 4 : changer la priorité
-$imprimante->close();                                   // 5 : fermer le ticket
+$imprimante->changeTitle("Imprimante hors service");    
+$imprimante->changePriority("haute");                   
+$imprimante->close();                                 
 
 echo "--- Apres ---" . PHP_EOL;
-$imprimante->display();                                 // 6 : réafficher
+$imprimante->display();                              
 
 afficherTest("le titre a bien change", $imprimante->getTitle() === "Imprimante hors service");
 afficherTest("la priorite a bien change", $imprimante->getPriority() === "haute");

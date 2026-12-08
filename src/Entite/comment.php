@@ -2,15 +2,15 @@
 
 class Comment
 {
-    private User $author;        // objet : l'auteur du commentaire
+    private User $author;       
     private string $content;
-    private int $ticketId;       // numero du ticket auquel il appartient
+    private int $ticketId;       
 
     public function __construct(User $author, string $content, int $ticketId)
     {
         $content = trim($content);
 
-        // Un commentaire vide n'a pas de sens : on refuse
+       
         if ($content === '') {
             throw new InvalidArgumentException("Le commentaire ne peut pas etre vide.");
         }
