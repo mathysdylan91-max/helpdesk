@@ -2,18 +2,18 @@
 
 class Ticket
 {
-    // Les seules valeurs autorisees (regles metier)
+    
     private const PRIORITES = ['basse', 'normale', 'haute', 'critique'];
     private const ETATS = ['ouvert', 'en_cours', 'ferme'];
 
-    // Proprietes PRIVEES : on ne peut les lire/modifier que via les methodes
+  
     private int $id;
     private string $title;
     private string $description;
     private string $priority;
     private string $status;
 
-    // Le constructeur : appele automatiquement avec "new Ticket(...)"
+    
     public function __construct(
         int $id,
         string $title,
@@ -57,9 +57,8 @@ class Ticket
         return $this->status;
     }
 
-    // ----- METHODES METIER avec controle des valeurs -----
 
-    // Refuse un titre vide ou fait seulement d'espaces
+   
     public function changeTitle(string $newTitle): void
     {
         if (trim($newTitle) === '') {
