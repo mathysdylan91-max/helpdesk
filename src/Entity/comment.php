@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../Contract/NotifiableInterface.php';
 
-*
+
 class Comment implements NotifiableInterface
 {
     private User $author;      
