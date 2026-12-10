@@ -1,16 +1,18 @@
 <?php 
 
-class Comment
+require_once __DIR__ . '/../Contract/NotifiableInterface.php';
+
+*
+class Comment implements NotifiableInterface
 {
-    private User $author;       
+    private User $author;      
     private string $content;
-    private int $ticketId;       
+    private int $ticketId;     
 
     public function __construct(User $author, string $content, int $ticketId)
     {
         $content = trim($content);
 
-       
         if ($content === '') {
             throw new InvalidArgumentException("Le commentaire ne peut pas etre vide.");
         }
@@ -34,5 +36,10 @@ class Comment
     {
         return $this->ticketId;
     }
-}
 
+   
+    public function getNotificationMessage(): string
+    {
+        return 'Un nouveau commentaire a ete ajoute au ticket #' . $this->ticketId . '.';
+    }
+}

@@ -1,14 +1,15 @@
-<?php
+<?php 
+
 require_once __DIR__ . '/User.php';
 
 class Technician extends User
 {
-   
+    
     private string $speciality;
 
     public function __construct(int $id, string $name, string $email, string $speciality)
     {
-        
+     
         parent::__construct($id, $name, $email);
 
         $this->speciality = trim($speciality);
@@ -24,4 +25,3 @@ class Technician extends User
         return 'Technicien';
     }
 }
-?>

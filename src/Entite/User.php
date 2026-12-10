@@ -1,8 +1,10 @@
 <?php
 
+
+
 abstract class User
 {
-  
+   
     protected int $id;
     protected string $name;
     protected string $email;
@@ -10,21 +12,19 @@ abstract class User
     public function __construct(int $id, string $name, string $email)
     {
         $this->id = $id;
-      
+        
         $this->setName($name);
         $this->setEmail($email);
     }
 
- 
+    
     abstract public function getRole(): string;
-
-   
 
     public function setName(string $name): void
     {
-        $name = trim($name);             
+        $name = trim($name);            
 
-        if ($name === '') {              
+        if ($name === '') {             
             throw new InvalidArgumentException("Le nom est obligatoire.");
         }
 
@@ -33,15 +33,13 @@ abstract class User
 
     public function setEmail(string $email): void
     {
-        // filter_var verifie le format d'une adresse e-mail (cours p. 16)
+        
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException("Email invalide.");
         }
 
         $this->email = $email;
     }
-
-   
 
     public function getId(): int
     {
@@ -58,9 +56,10 @@ abstract class User
         return $this->email;
     }
 
-   
+    
     public function getDisplayName(): string
     {
         return $this->name . " (" . $this->getRole() . ")";
     }
 }
+

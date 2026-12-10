@@ -1,126 +1,80 @@
 <?php
 
-require_once __DIR__ . '/../src/Ticket.php';
+require_once __DIR__ . '/../src/Entity/Client.php';
+require_once __DIR__ . '/../src/Entity/Technician.php';
+require_once __DIR__ . '/../src/Entity/Ticket.php';
+require_once __DIR__ . '/../src/Entity/Comment.php';
+require_once __DIR__ . '/../src/Service/notification_functions.php';
 
-function afficherTest(string $nom, bool $reussi): void
+
+function check(string $nom, bool $reussi): void
 {
-    
     echo ($reussi ? "[OK]    " : "[ECHEC] ") . $nom . PHP_EOL;
 }
 
+$client = new Client(1, "Alice Martin", "alice@example.com");
+$technician = new Technician(2, "Karim Dupont", "karim@example.com", "Reseau");
+$ticket = new Ticket(12, "Connexion impossible", "Plus de reseau", "haute", "ouvert", $client);
 
-echo "=== T01 / T02 : creation de deux tickets ===" . PHP_EOL;
-
-$t1 = new Ticket(1, "Ordinateur ne demarre plus", "Ecran noir au demarrage", "haute", "ouvert");
-$t2 = new Ticket(2, "Impossible d'acceder a la messagerie", "Mot de passe refuse", "normale", "ouvert");
-
-afficherTest("T01 : un objet Ticket est cree", $t1 instanceof Ticket);
-afficherTest("T02 : les deux tickets ont des identifiants differents", $t1->getId() !== $t2->getId());
-afficherTest("T02 : les deux tickets ont des titres differents", $t1->getTitle() !== $t2->getTitle());
-
-echo $t1->getTitle() . PHP_EOL;
-echo $t2->getTitle() . PHP_EOL;
-echo PHP_EOL;
-
-echo "=== T03 / T04 : lecture et modification du titre ===" . PHP_EOL;
-
-afficherTest("T03 : getTitle() renvoie le bon titre", $t1->getTitle() === "Ordinateur ne demarre plus");
-
-$t1->changeTitle("PC en panne");
-afficherTest("T04 : le nouveau titre est enregistre", $t1->getTitle() === "PC en panne");
+echo "=== Utilisateurs ===" . PHP_EOL;
 
 
-afficherTest("T02 : le ticket 2 n'a pas ete modifie", $t2->getTitle() === "Impossible d'acceder a la messagerie");
-echo PHP_EOL;
-
-echo "=== T07 : titre vide ===" . PHP_EOL;
-
-$exceptionLancee = false;      
+$erreur = false;
 try {
-    $t1->changeTitle("   ");        
-} catch (InvalidArgumentException $e) {
-    $exceptionLancee = true;        // l'exception est arrivée : c'est ce qu'on veut
+    $nomClasse = 'User';                       
+    $user = new $nomClasse(3, "Test", "t@example.com");
+} catch (Error $e) {
+    $erreur = true;
 }
-afficherTest("T07 : un titre vide est refuse", $exceptionLancee);
-afficherTest("T07 : l'ancien titre est conserve", $t1->getTitle() === "PC en panne");
-echo PHP_EOL;
+check("User abstraite : new User() est refuse", $erreur);
+
+check("Role du client", $client->getRole() === "Client");
+check("Role du technicien", $technician->getRole() === "Technicien");
+check("Specialite du technicien", $technician->getSpeciality() === "Reseau");
+check("Client est un User", $client instanceof User);
+check("Technician est un User", $technician instanceof User);
+
+$erreur = false;
+try { new Client(4, "Bob", "pas-un-email"); } catch (InvalidArgumentException $e) { $erreur = true; }
+check("E-mail invalide refuse", $erreur);
+
+$erreur = false;
+try { new Client(5, "   ", "bob@example.com"); } catch (InvalidArgumentException $e) { $erreur = true; }
+check("Nom vide refuse", $erreur);
+
+echo PHP_EOL . "=== Relations du ticket ===" . PHP_EOL;
+
+check("Le createur est le client", $ticket->getCreator() === $client);
+check("Sans affectation : null", $ticket->getAssignedTechnician() === null);
+
+$ticket->assignTo($technician);
+check("Le technicien affecte est le bon", $ticket->getAssignedTechnician() === $technician);
+
+$ticket->unassign();
+check("unassign() retire le technicien", $ticket->getAssignedTechnician() === null);
+
+check("Au depart : 0 commentaire", count($ticket->getComments()) === 0);
+
+$c1 = new Comment($client, "Premier message", $ticket->getId());
+$c2 = new Comment($technician, "Deuxieme message", $ticket->getId());
+$ticket->addComment($c1);
+$ticket->addComment($c2);
+
+check("2 commentaires ajoutes", count($ticket->getComments()) === 2);
+check("Les commentaires sont les bons",
+    $ticket->getComments()[0] === $c1 && $ticket->getComments()[1] === $c2);
+
+echo PHP_EOL . "=== Interface et polymorphisme ===" . PHP_EOL;
+
+check("Ticket implemente NotifiableInterface", $ticket instanceof NotifiableInterface);
+check("Comment implemente NotifiableInterface", $c1 instanceof NotifiableInterface);
+check("Message du ticket non vide", $ticket->getNotificationMessage() !== '');
+check("Message du commentaire non vide", $c1->getNotificationMessage() !== '');
 
 
-echo "=== T05 / T06 : priorites ===" . PHP_EOL;
+displayNotification($ticket);
+displayNotification($c1);
 
-$t1->changePriority("critique");
-afficherTest("T05 : la priorite 'critique' est acceptee", $t1->getPriority() === "critique");
-
-$exceptionLancee = false;
-try {
-    $t1->changePriority("urgente++");
-} catch (InvalidArgumentException $e) {
-    $exceptionLancee = true;
+foreach ([$ticket, $c1] as $item) {
+    displayNotification($item);
 }
-afficherTest("T06 : la priorite 'urgente++' est refusee", $exceptionLancee);
-afficherTest("T06 : l'ancienne priorite est conservee", $t1->getPriority() === "critique");
-echo PHP_EOL;
-
-
-echo "=== Etats ===" . PHP_EOL;
-
-$t1->changeStatus("en_cours");
-afficherTest("l'etat 'en_cours' est accepte", $t1->getStatus() === "en_cours");
-
-$exceptionLancee = false;
-try {
-    $t1->changeStatus("termine"); 
-} catch (InvalidArgumentException $e) {
-    $exceptionLancee = true;
-}
-afficherTest("l'etat 'termine' est refuse", $exceptionLancee);
-echo PHP_EOL;
-
-
-echo "=== Constructeur avec valeur invalide ===" . PHP_EOL;
-
-$exceptionLancee = false;
-try {
-    new Ticket(99, "Test", "Description", "tres_urgente", "ouvert");
-} catch (InvalidArgumentException $e) {
-    $exceptionLancee = true;
-}
-afficherTest("impossible de creer un ticket avec une priorite invalide", $exceptionLancee);
-echo PHP_EOL;
-
-
-echo "=== T08 : fermeture ===" . PHP_EOL;
-
-$t1->close();
-afficherTest("T08 : l'etat devient 'ferme'", $t1->getStatus() === "ferme");
-echo PHP_EOL;
-
-
-echo "=== T09 : acces direct a une propriete privee ===" . PHP_EOL;
-
-$erreurLancee = false;
-try {
-    $nomPropriete = 'title';      
-    echo $t1->$nomPropriete;        
-} catch (Error $e) {               
-    $erreurLancee = true;
-}
-
-
-echo "=== Scenario : probleme imprimante ===" . PHP_EOL;
-
-$imprimante = new Ticket(10, "Probleme imprimante", "L'imprimante ne repond plus", "normale", "ouvert");
-
-echo "--- Avant ---" . PHP_EOL;
-$imprimante->display();                                
-
-$imprimante->changeTitle("Imprimante hors service");    
-$imprimante->changePriority("haute");                   
-$imprimante->close();                                 
-
-echo "--- Apres ---" . PHP_EOL;
-$imprimante->display();                              
-
-afficherTest("le titre a bien change", $imprimante->getTitle() === "Imprimante hors service");
-afficherTest("la priorite a bien change", $imprimante->getPriority() === "haute");
-afficherTest("le ticket est bien ferme", $imprimante->getStatus() === "ferme");
