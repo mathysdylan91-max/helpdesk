@@ -1,9 +1,9 @@
 <?php 
 
-require_once __DIR__ . '/User.php';
-require_once __DIR__ . '/Technician.php';
-require_once __DIR__ . '/Comment.php';
-require_once __DIR__ . '/../Contract/NotifiableInterface.php';
+namespace App\Entities;
+
+use App\Contracts\NotifiableInterface;
+use InvalidArgumentException;
 
 class Ticket implements NotifiableInterface
 {
@@ -12,7 +12,7 @@ class Ticket implements NotifiableInterface
     private const ETATS = ['ouvert', 'en_cours', 'ferme'];
 
  
-    private int $id;
+    private ?int $id;
     private string $title;
     private string $description;
     private string $priority;
@@ -23,7 +23,7 @@ class Ticket implements NotifiableInterface
     private ?Technician $assignedTechnician = null;
     private array $comments = [];                  
     public function __construct(
-        int $id,
+        ?int $id,
         string $title,
         string $description,
         string $priority,
@@ -40,15 +40,21 @@ class Ticket implements NotifiableInterface
     }
 
    
-    public function getId(): int { return $this->id; }
+    public function getId(): ?int { return $this->id; }
     public function getTitle(): string { return $this->title; }
     public function getDescription(): string { return $this->description; }
     public function getPriority(): string { return $this->priority; }
     public function getStatus(): string { return $this->status; }
 
+        
+    public function setId(int $id): void
+    {
+        $this->id = $id;
+    }
     public function getCreator(): User
     {
         return $this->creator;
+        
     }
 
     public function assignTo(Technician $technician): void

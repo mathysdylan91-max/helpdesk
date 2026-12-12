@@ -1,6 +1,8 @@
 <?php
 
+namespace App\Entities;
 
+use InvalidArgumentException;
 
 abstract class User
 {

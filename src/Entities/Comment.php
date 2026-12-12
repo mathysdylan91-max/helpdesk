@@ -1,7 +1,9 @@
 <?php 
 
-require_once __DIR__ . '/../Contract/NotifiableInterface.php';
+namespace App\Entities;
 
+use App\Contracts\NotifiableInterface;
+use InvalidArgumentException;
 
 class Comment implements NotifiableInterface
 {
