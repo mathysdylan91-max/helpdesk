@@ -8,6 +8,7 @@ use App\Exceptions\TicketAlreadyClosedException;
 use App\Exceptions\TicketNotFoundException;
 use App\Repositories\TicketRepositoryInterface;
 use InvalidArgumentException;
+
 class TicketService
 {
    
