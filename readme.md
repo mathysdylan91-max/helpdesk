@@ -1,42 +1,53 @@
-# Projet Helpdesk
+# Projet Helpdesk (IPSSI, POO avec PHP 8.4)
 
-Application de gestion de tickets informatiques, écrite en PHP orienté objet.
-Les objets sont manipulés en mémoire (pas de base de données).
+Application de gestion de tickets informatiques, organisée en couches.
+Les données sont stockées en mémoire (pas de base de données).
 
 ## Prérequis
 
-php -v
+- PHP 8.4
+- Composer
+
+## Installation
+
+
+composer dump-autoload
+
 
 ## Lancer le projet
 
-
-php index.php
-
-## Lancer les tests
+php public/index.php
 
 
-php tests/tests-tickets.php
+## Structure
 
 
-Chaque test affiche `[OK]` ou `[ECHEC]`.
+src/
+ Entities/       objets métier (User, Client, Technician, Ticket, Comment)
+Repositories/   accès aux données (interface + version en mémoire)
+ Services/       règles métier (TicketService)
+ Controllers/    coordination des demandes (TicketController)
+ Exceptions/     erreurs métier (TicketNotFoundException, TicketAlreadyClosedException)
+ Contracts/      interfaces (NotifiableInterface)
+public/index.php    scénario de démonstration
+tests/              scripts de test
+
 
 ## Fonctionnalités
 
-- Jour 1 : classe Ticket avec des propriétés privées et validation des valeurs.
-- Jour 2 :
-  - classe abstraite User avec ses classes filles Client et Technician ;
-  - un ticket garde son créateur, un technicien affecté et ses commentaires ;
-  - interface `NotifiableInterface` implémentée par Ticket et Comment.
+- Créer, consulter, lister, fermer et supprimer un ticket.
+- Règles : titre et description obligatoires, un ticket fermé ne peut pas être refermé.
 
-## Organisation
+## Tests
 
-Les classes sont rangées dans src/Entity (Ticket a été déplacée depuis src),
-les interfaces dans src/Contract et les fonctions utilitaires dans src/Service.
 
-## Choix de conception
+php tests/InMemoryTicketRepositoryTest.php
+php tests/TicketServiceTest.php
+php tests/TicketControllerTest.php
 
-- Un ticket ne dérive pas de User : il possède un créateur, c'est une relation entre objets.
-- Le créateur est le dernier paramètre du constructeur de Ticket.
+Chaque test affiche `[OK]` ou `[ECHEC]`.
 
-## Difficultés rencontrées
-- Le tp n'a pas ete faciles a faire mais je me suis quand meme débrouillé pour le faire mais sinon dans le tout ca va 
+## Limites connues
+
+- Les tickets sont perdus à la fin du script (stockage en mémoire).
+- Pas d'interface web : les résultats s'affichent dans le terminal.
